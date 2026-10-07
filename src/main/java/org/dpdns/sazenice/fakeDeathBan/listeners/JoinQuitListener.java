@@ -13,24 +13,29 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 public class JoinQuitListener implements Listener {
-
+    // Plugin instance
     private final FakeDeathBan plugin;
-
     public JoinQuitListener(FakeDeathBan plugin) {
         this.plugin = plugin;
     }
 
+    // Join event handler
     @EventHandler
     public void onJoin(PlayerJoinEvent event){
+        // Auto-cancel condition: Enabled?
         if (!FakeDeathBan.isEnabled) {return;}
+
+        // Player definition
         Player player = event.getPlayer();
 
-
+        // Immortality bar (add player)
         if (!(FakeDeathBan.immortalityBar.getPlayers().contains(player))){
             FakeDeathBan.immortalityBar.addPlayer(player);
         }
 
-        FakeDeathBan.console.sendMessage(FakeDeathBan.prefix + ChatColor.AQUA + Messages.getMessage("join-s"));
+        FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling join event");
+
+        //TODO: Complete comments
         if (!player.hasPermission("fakedeathban.bypass.joinquit")){
             event.setJoinMessage(null);
         }
@@ -52,7 +57,7 @@ public class JoinQuitListener implements Listener {
         plugin.immunityManager.removeAttachments(event.getPlayer().getUniqueId());
         FakeDeathBan.immortalityBar.removePlayer(event.getPlayer());
         if (!FakeDeathBan.isEnabled) {return;}
-        FakeDeathBan.console.sendMessage(FakeDeathBan.prefix + ChatColor.AQUA + Messages.getMessage("leave-s"));
+        FakeDeathBan.sendDebug(ChatColor.AQUA + Messages.getMessage("leave-s"));
 
         if (!event.getPlayer().hasPermission("fakedeathban.bypass.joinquit")){
             event.setQuitMessage(null);

@@ -1,7 +1,7 @@
 package org.dpdns.sazenice.fakeDeathBan.commands;
 
 import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.gui.Shared;
+import org.dpdns.sazenice.fakeDeathBan.global.Shared;
 import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;

@@ -1,4 +1,4 @@
-package org.dpdns.sazenice.fakeDeathBan.gui;
+package org.dpdns.sazenice.fakeDeathBan.global;
 
 import org.bukkit.ChatColor;
 import org.bukkit.inventory.ItemRarity;

@@ -29,6 +29,19 @@ public class Revive implements CommandExecutor {
         }
     }
 
+    /**
+     * A deathbanned player gets put into spectator and pointed at the default spectator
+     * target. The camera has to be reset while the player is still a spectator, otherwise
+     * the client keeps following that entity and stays in spectator on screen even though
+     * the server already reports the new gamemode.
+     */
+    private static void applyGameMode(Player player, GameMode gamemode) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setSpectatorTarget(null);
+        }
+        player.setGameMode(gamemode);
+    }
+
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         if (label.equals("udb") || label.equals("undeathban")){
@@ -53,7 +66,7 @@ public class Revive implements CommandExecutor {
 
                 if (FakeDeathBan.deathbanned.remove(uuidString)) {
                     FakeDeathBan.frozen.remove(uuidString);
-                    player.setGameMode(defaultGamemode);
+                    applyGameMode(player, defaultGamemode);
                     if (sender instanceof Player executor) {
                         if (sound != null){
                             executor.getWorld().playSound(executor, sound, 1, 1);
@@ -87,7 +100,7 @@ public class Revive implements CommandExecutor {
 
             if (FakeDeathBan.deathbanned.remove(uuidString)) {
                 FakeDeathBan.frozen.remove(uuidString);
-                target.setGameMode(defaultGamemode);
+                applyGameMode(target, defaultGamemode);
                 if (sender instanceof Player executor) {
                     if (sound != null){
                         executor.getWorld().playSound(executor, sound, 1, 1);
