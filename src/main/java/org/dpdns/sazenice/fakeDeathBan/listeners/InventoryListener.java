@@ -144,9 +144,8 @@ public class InventoryListener implements Listener {
                     FakeDeathBan.sendDebug(ChatColor.AQUA + "Opening management GUI for player " + ChatColor.YELLOW + skullPlayer.getName());
                     // Open management inventory
                     player.openInventory(inventory);
-                // If the clicked item is a barrier (player not online
+                // If the clicked item is a barrier (player not online), play error sound
                 } else if (item != null && item.getType() == Material.BARRIER) {
-                    // Play error sound
                     player.playSound(player, Sound.ENTITY_VILLAGER_NO, 1, 1);
                 }
             // If the GUI name is management GUI
@@ -209,9 +208,8 @@ public class InventoryListener implements Listener {
                             sendCommand(player, "setimmunity", managedPlayerName, " joinquit");
                             break;
                     }
-                    // If clicked item is not an empty slot.
+                    // If clicked item is not an empty slot, play click sound
                     if (clicked != Material.AIR){
-                        // Play click sound
                         player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 0.4f, 1);
                     }
                 }

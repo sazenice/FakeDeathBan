@@ -29,12 +29,6 @@ public class Revive implements CommandExecutor {
         }
     }
 
-    /**
-     * A deathbanned player gets put into spectator and pointed at the default spectator
-     * target. The camera has to be reset while the player is still a spectator, otherwise
-     * the client keeps following that entity and stays in spectator on screen even though
-     * the server already reports the new gamemode.
-     */
     private static void applyGameMode(Player player, GameMode gamemode) {
         if (player.getGameMode() == GameMode.SPECTATOR) {
             player.setSpectatorTarget(null);
@@ -120,5 +114,15 @@ public class Revive implements CommandExecutor {
         plugin.saveFrozen();
 
         return true;
+    }
+
+    private void revivePlayer(Player player){
+        player.setWalkSpeed(0.2f);
+        player.setFlySpeed(0.1f);
+
+        String uuidString = player.getUniqueId().toString();
+        FakeDeathBan.deathbanned.remove(uuidString);
+        FakeDeathBan.frozen.remove(uuidString);
+        applyGameMode(player, GameMode.valueOf(plugin.getConfig().getString("default-gamemode")));
     }
 }

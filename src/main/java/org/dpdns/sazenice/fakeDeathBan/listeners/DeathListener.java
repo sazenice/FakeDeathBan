@@ -30,6 +30,13 @@ public class DeathListener implements Listener {
         String playerName = player.getName();
         Location playerLocation = player.getLocation();
 
+        // Set spectator target
+        player.setSpectatorTarget(Bukkit.getPlayer(plugin.getConfig().getString("default-spectator")));
+
+        // Stop movement
+        player.setWalkSpeed(0f);
+        player.setFlySpeed(0f);
+
         // Set player gamemode and save to deathbanned list
         player.setGameMode(GameMode.valueOf(plugin.getConfig().getString("default-gamemode")));
         if (!FakeDeathBan.deathbanned.contains(player.getUniqueId().toString())) {

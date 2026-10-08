@@ -91,6 +91,7 @@ public final class FakeDeathBan extends JavaPlugin implements Listener {
         sendDebug(ChatColor.AQUA + "===Loading=== 3/5");
         // Register immunity manager
         immunityManager = new ImmunityManager(this);
+
         // Register commands
         registerCommand("defaultspectate", new DefaultSpectate(this));
         registerCommand("revive", new Revive(this));

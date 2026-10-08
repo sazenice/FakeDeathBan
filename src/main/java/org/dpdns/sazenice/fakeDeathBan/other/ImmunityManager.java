@@ -33,6 +33,10 @@ public class ImmunityManager {
         }
     }
 
+    public boolean hasImmunity(Player player, String type){
+        return hasImmunity(player.getUniqueId(), type);
+    }
+
     public boolean hasImmunity(UUID uuid, String type) {
         YamlConfiguration data = files.get(type);
         if (data == null) return false;

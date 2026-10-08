@@ -18,17 +18,22 @@ public class MoveListener implements Listener {
         this.plugin = plugin;
     }
 
+    // Move event handler
     @EventHandler
     public void onMove(PlayerMoveEvent e){
+        // Auto-cancel condition: Enabled?
         if (!FakeDeathBan.isEnabled) {return;}
+        //TODO: Complete
         Player player = e.getPlayer();
 
         boolean isDeathbanned = FakeDeathBan.deathbanned.contains(player.getUniqueId().toString());
         boolean canBypassMove = player.hasPermission("fakedeathban.bypass.move");
 
         if (isDeathbanned && !canBypassMove) {
+            player.setWalkSpeed(0f);
+            player.setFlySpeed(0f);
             if (FakeDeathBan.frozen.contains(player.getUniqueId().toString())
-                    && !player.hasPermission("fakedeathban.bypass.freeze")) {
+                    && !plugin.immunityManager.hasImmunity(player, "freeze")) {
                 player.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("freeze-2-f"));
                 e.setCancelled(true);
                 return;
