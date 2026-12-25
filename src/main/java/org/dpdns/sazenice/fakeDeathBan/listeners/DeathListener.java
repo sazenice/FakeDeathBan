@@ -1,6 +1,7 @@
 package org.dpdns.sazenice.fakeDeathBan.listeners;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -8,6 +9,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.potion.PotionEffectType;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import org.dpdns.sazenice.fakeDeathBan.global.Config;
+import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 
 public class DeathListener implements Listener {
     // Plugin instance
@@ -20,33 +24,30 @@ public class DeathListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDeath(PlayerDeathEvent e){
         // Auto-cancel conditions: Enabled?, Vexbot bot?, Immune?
-        if (!FakeDeathBan.isEnabled) {return;}
+        if (!FakeDeathBan.isEnabled) return;
         Player player = e.getEntity();
         if (player.hasMetadata("vexbot") || player.hasPermission("fakedeathban.bypass.deathban")){ return; }
 
-        FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling death event");
+        FakeDeathBan.sendDebug("Handling death event");
 
         // Player name and location
         String playerName = player.getName();
         Location playerLocation = player.getLocation();
 
-        // Set spectator target
-        player.setSpectatorTarget(Bukkit.getPlayer(plugin.getConfig().getString("default-spectator")));
-
-        // Stop movement
-        player.setWalkSpeed(0f);
-        player.setFlySpeed(0f);
 
         // Set player gamemode and save to deathbanned list
-        player.setGameMode(GameMode.valueOf(plugin.getConfig().getString("default-gamemode")));
+        player.setGameMode(GameMode.SPECTATOR);
         if (!FakeDeathBan.deathbanned.contains(player.getUniqueId().toString())) {
             FakeDeathBan.deathbanned.add(player.getUniqueId().toString());
             plugin.saveDeathbanned();
         }
 
+        // Set spectator target
+        player.setSpectatorTarget(Bukkit.getPlayer(Config.getString("default-spectator")));
+
         // Resolve death sound
         Sound sound;
-        String soundString = plugin.getConfig().getString("death-sound");
+        String soundString = Config.getString("death-sound");
         if (soundString != null) {
             NamespacedKey key = NamespacedKey.fromString(soundString);
             if (key != null) {
@@ -60,19 +61,20 @@ public class DeathListener implements Listener {
 
         // Killer name hiding
         Player killer = player.getKiller();
-        if (killer != null && plugin.getConfig().getBoolean("hide-invis") && killer.hasPotionEffect(PotionEffectType.INVISIBILITY)){
-            e.setDeathMessage(playerName + " was killed by " + ChatColor.MAGIC + killer.getName());
+        if (killer != null && Config.getBoolean("hide-invis") && killer.hasPotionEffect(PotionEffectType.INVISIBILITY)){
+            // &k is parsed by Messages so the hidden killer name stays obfuscated
+            e.deathMessage(Messages.getMessage("listeners.killed-by", playerName, "&k" + killer.getName()));
         }
 
         // Strike lightning
-        if(plugin.getConfig().getBoolean("deathlightning")){
+        if(Config.getBoolean("deathlightning")){
             player.getWorld().strikeLightningEffect(playerLocation);
         }
 
         // Schedule leave message for 2 ticks so it appears AFTER the death message
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             // Send leave message to all players
-            Bukkit.broadcastMessage(ChatColor.YELLOW + playerName + " left the game");
+            Bukkit.broadcast(Component.text(playerName + " left the game", NamedTextColor.YELLOW));
             // Death sound handling
             if (sound != null){
                 // Play sound at death location

@@ -1,14 +1,15 @@
 package org.dpdns.sazenice.fakeDeathBan.listeners;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.other.Messages;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import org.dpdns.sazenice.fakeDeathBan.global.Config;
+import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 
 public class MoveListener implements Listener {
 
@@ -22,31 +23,39 @@ public class MoveListener implements Listener {
     @EventHandler
     public void onMove(PlayerMoveEvent e){
         // Auto-cancel condition: Enabled?
-        if (!FakeDeathBan.isEnabled) {return;}
-        //TODO: Complete
+        if (!FakeDeathBan.isEnabled) return;
+
         Player player = e.getPlayer();
 
+        // Deathbanned and movement bypass booleans
         boolean isDeathbanned = FakeDeathBan.deathbanned.contains(player.getUniqueId().toString());
-        boolean canBypassMove = player.hasPermission("fakedeathban.bypass.move");
+        boolean canBypassMove = plugin.immunityManager.hasImmunity(player, "move");
 
+        // If deathbanned and can't bypass move
         if (isDeathbanned && !canBypassMove) {
-            player.setWalkSpeed(0f);
-            player.setFlySpeed(0f);
+            // If frozen and can't bypass
             if (FakeDeathBan.frozen.contains(player.getUniqueId().toString())
                     && !plugin.immunityManager.hasImmunity(player, "freeze")) {
-                player.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("freeze-2-f"));
+                // Send message and cancel event
+                player.sendMessage(Messages.prefixed(NamedTextColor.RED, "listeners.frozen-error"));
                 e.setCancelled(true);
                 return;
             }
 
-            String defaultPlayer = plugin.getConfig().getString("default-spectator");
+            // Default spectate target
+            String defaultPlayer = Config.getString("default-spectator");
             Player target = defaultPlayer != null ? Bukkit.getPlayer(defaultPlayer) : null;
 
+            // If target exists and the target isn't themselves
             if (target != null && target != player) {
+                // Set gamemode to spectator and set spectator target
                 player.setGameMode(GameMode.SPECTATOR);
                 player.setSpectatorTarget(target);
+                e.setCancelled(true);
+            // If target doesn't exist or it is themselves
             } else {
-                player.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("move-f"));
+                // Send message and cancel event
+                player.sendMessage(Messages.prefixed(NamedTextColor.RED, "listeners.spectated-left-error"));
                 e.setCancelled(true);
             }
         }

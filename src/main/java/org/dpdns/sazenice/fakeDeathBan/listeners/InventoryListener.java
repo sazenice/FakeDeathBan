@@ -1,20 +1,28 @@
 package org.dpdns.sazenice.fakeDeathBan.listeners;
 
-import org.bukkit.event.inventory.InventoryAction;
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.global.Shared;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import org.dpdns.sazenice.fakeDeathBan.commands.DefaultSpectate;
+import org.dpdns.sazenice.fakeDeathBan.commands.FreezeBanned;
+import org.dpdns.sazenice.fakeDeathBan.commands.Revive;
+import org.dpdns.sazenice.fakeDeathBan.commands.SetImmunity;
+import org.dpdns.sazenice.fakeDeathBan.global.Shared;
+import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,188 +32,168 @@ public class InventoryListener implements Listener {
     // Inventory click handler
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        // Get player and GUI name
         Player player = (Player) event.getWhoClicked();
-        String guiName = event.getView().getTitle();
+        // Compare plain text so legacy colors in the view title cannot break title matching
+        String guiName = PlainTextComponentSerializer.plainText().serialize(event.getView().title());
+        String sharedTitle = PlainTextComponentSerializer.plainText().serialize(Shared.title);
 
         // Auto-cancel condition: Didn't pick up? (scroll)
-        if (event.getAction().equals(InventoryAction.PICKUP_ONE)){return;}
+        if (event.getAction().equals(InventoryAction.PICKUP_ONE)) return;
 
         // If player has permission to use the GUI
         if (player.hasPermission("fakedeathban.gui")) {
-            // If the GUI name is player list GUI
-            if (guiName.equals(Shared.title)) {
-                FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling GUI #1");
+            // If the GUI is the player list
+            if (guiName.equals(sharedTitle)) {
+                FakeDeathBan.sendDebug("Handling GUI #1");
                 // Cancel item pickup and get the clicked item
                 event.setCancelled(true);
                 ItemStack item = event.getCurrentItem();
-                // If item is a player head
+
+                // Player head clicked -> open the management GUI for that player
                 if (item != null && item.getType() == Material.PLAYER_HEAD) {
-                    // Get player head metadata
                     SkullMeta meta = (SkullMeta) item.getItemMeta();
-                    // Auto-cancel condition: Metadata null?
-                    if (meta == null) {return;}
-                    // Define skullPlayer for usage inside and outside try-catch
+                    if (meta == null) return;
+
+                    // Owner of the clicked head, kept outside the try-catch
                     Player skullPlayer;
-                    // Try-Catch for the clicked player head
                     try {
                         // If metadata null or player not online, throw
                         if (meta.getOwningPlayer() == null || !Bukkit.getOnlinePlayers().contains(meta.getOwningPlayer().getPlayer())) { throw new NullPointerException(); }
-                        // Get the owner (player) of the clicked head
                         skullPlayer = meta.getOwningPlayer().getPlayer();
                     }catch (NullPointerException npe){
-                        FakeDeathBan.sendDebug(ChatColor.RED + "Player was not online");
-                        // Set the item to barrier
-                        item.setType(Material.BARRIER);
-                        // Get metadata
+                        FakeDeathBan.sendDebug("Player was not online");
+                        // Turn the head into an error icon
+                        item = item.withType(Material.BARRIER);
                         ItemMeta fMeta = item.getItemMeta();
-                        // Set Lore, display name
-                        List<String> lore = new ArrayList<>();
-                        lore.add(ChatColor.RED + "Error!");
-                        lore.add(ChatColor.YELLOW + "\nPlayer isn't online!");
-                        fMeta.setLore(lore);
-                        fMeta.setDisplayName(ChatColor.BOLD + "" + ChatColor.RED + "X");
-                        // Save metadata
+                        List<Component> lore = new ArrayList<>();
+                        lore.add(Messages.colored(NamedTextColor.RED, "gui.error-lore"));
+                        lore.add(Component.newline().append(Messages.colored(NamedTextColor.YELLOW, "gui.error-player-offline")));
+                        fMeta.lore(lore);
+                        fMeta.displayName(Messages.colored(NamedTextColor.RED, "gui.error-icon").decorate(TextDecoration.BOLD));
                         item.setItemMeta(fMeta);
-                        // Play error sound
                         player.playSound(player, Sound.ENTITY_VILLAGER_NO, 1, 1);
                         return;
                     }
-                    // Create a management UI for the player
-                    Inventory inventory = Bukkit.createInventory(null, 27, Shared.title + " - " + ChatColor.AQUA + Objects.requireNonNull(skullPlayer).getDisplayName());
 
-                    // Define & set index for the inventory to 0
+                    // Management GUI: actions on the top row, immunities on the bottom row
+                    Inventory inventory = Bukkit.createInventory(null, 27, Shared.title
+                            .append(Component.text(" - ", NamedTextColor.AQUA))
+                            .append(Objects.requireNonNull(skullPlayer).name().colorIfAbsent(NamedTextColor.AQUA)));
+
                     int index = 0;
 
-                    // Define top row list
+                    // Top row: revive, kill, default spectator and freeze
                     List<ItemStack> topRow = new ArrayList<>();
-                    // Top row items (Definition; Get Meta; Set Meta; Add to list;)
-                    // Beacon
                     ItemStack beacon = new ItemStack(Material.BEACON);
                     ItemMeta beaconMeta = Shared.getMetaData(beacon);
                     beacon.setItemMeta(beaconMeta);
                     topRow.add(beacon);
-                    // Diamond sword
                     ItemStack diamond_sword = new ItemStack(Material.DIAMOND_SWORD);
                     ItemMeta swordMeta = Shared.getMetaData(diamond_sword);
                     diamond_sword.setItemMeta(swordMeta);
                     topRow.add(diamond_sword);
-                    // Ender eye
                     ItemStack ender_eye = new ItemStack(Material.ENDER_EYE);
                     ItemMeta eyeMeta = Shared.getMetaData(ender_eye);
                     ender_eye.setItemMeta(eyeMeta);
                     topRow.add(ender_eye);
-                    // Snowball
                     ItemStack snowball = new ItemStack(Material.SNOWBALL);
                     ItemMeta snowballMeta = Shared.getMetaData(snowball);
                     snowball.setItemMeta(snowballMeta);
                     topRow.add(snowball);
 
-                    // Define bottom row list
+                    // Bottom row: the five immunities
                     List<ItemStack> bottomRow = new ArrayList<>();
-                    // Bottom row items (Definition; Get Meta; Set Meta; Add to list;)
-                    // Totem of undying
                     ItemStack totem_of_undying = new ItemStack(Material.TOTEM_OF_UNDYING);
                     ItemMeta totemMeta = Shared.getMetaData(totem_of_undying);
                     totem_of_undying.setItemMeta(totemMeta);
                     bottomRow.add(totem_of_undying);
-                    // Hay block
                     ItemStack hay_block = new ItemStack(Material.HAY_BLOCK);
                     ItemMeta hayMeta = Shared.getMetaData(hay_block);
                     hay_block.setItemMeta(hayMeta);
                     bottomRow.add(hay_block);
-                    // Piston
                     ItemStack piston = new ItemStack(Material.PISTON);
                     ItemMeta pistonMeta = Shared.getMetaData(piston);
                     piston.setItemMeta(pistonMeta);
                     bottomRow.add(piston);
-                    // Snow block
                     ItemStack snow_block = new ItemStack(Material.SNOW_BLOCK);
                     ItemMeta snowMeta = Shared.getMetaData(snow_block);
                     snow_block.setItemMeta(snowMeta);
                     bottomRow.add(snow_block);
-                    // Oak door
                     ItemStack door = new ItemStack(Material.OAK_DOOR);
                     ItemMeta doorMeta = Shared.getMetaData(door);
                     door.setItemMeta(doorMeta);
                     bottomRow.add(door);
 
-                    // Add top row items to management inventory
+                    // Fill the top row, then continue on the second row
                     for (ItemStack stack : topRow) {
                         inventory.setItem(index++, stack);
                     }
-                    // Set the index to the end of first row (next item on second row)
                     index = 9;
-                    // Add bottom row items to management inventory
                     for (ItemStack stack : bottomRow){
                         inventory.setItem(index++, stack);
                     }
 
-                    FakeDeathBan.sendDebug(ChatColor.AQUA + "Opening management GUI for player " + ChatColor.YELLOW + skullPlayer.getName());
-                    // Open management inventory
+                    FakeDeathBan.sendDebug("Opening management GUI for player " + skullPlayer.getName());
                     player.openInventory(inventory);
-                // If the clicked item is a barrier (player not online), play error sound
+                // Error icon clicked -> repeat the error sound
                 } else if (item != null && item.getType() == Material.BARRIER) {
                     player.playSound(player, Sound.ENTITY_VILLAGER_NO, 1, 1);
                 }
-            // If the GUI name is management GUI
-            } else if (ChatColor.stripColor(guiName).contains(Shared.title + " - ")) {
-                FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling GUI #2");
-                // Cancel item pickup and get the managed player
+            // If the GUI is the management GUI
+            } else if (guiName.contains(sharedTitle + " - ")) {
+                FakeDeathBan.sendDebug("Handling GUI #2");
+                // Cancel the click and read the managed player from the title
                 event.setCancelled(true);
-                String title = guiName.replace(Shared.title + " - ", "");
-                String playerName = ChatColor.stripColor(title);
+                String playerName = guiName.substring(sharedTitle.length() + 3);
                 Player managedPlayer = Bukkit.getPlayer(playerName);
-                // If managed player is not null and is online
+
                 if (managedPlayer != null && managedPlayer.isOnline()){
-                    // Define clicked item
                     ItemStack currentItem = event.getCurrentItem();
-                    // Auto-cancel condition: Item null?
                     if (currentItem == null) return;
-                    // Get material of the clicked item
                     Material clicked = currentItem.getType();
-                    // Define managed player name for usage in switch statement
-                    String managedPlayerName = managedPlayer.getDisplayName();
-                    FakeDeathBan.sendDebug(ChatColor.AQUA + "Clicked " + ChatColor.YELLOW + clicked);
-                    // Switch statement for clicked item
-                    // TODO: Make internal invoke functions for commands
+                    String managedPlayerName = managedPlayer.getName();
+                    FakeDeathBan.sendDebug("Clicked " + clicked);
+
+                    // Run the command matching the clicked icon
                     switch (clicked){
                         // Beacon -> revive player
                         case BEACON:
-                            sendCommand(player, "revive", managedPlayerName, "");
+                            Revive.execute(player, new String[]{managedPlayerName});
                             break;
                         // Diamond sword -> kill the player
                         case DIAMOND_SWORD:
-                            sendCommand(player, "kill", managedPlayerName, "");
+                            managedPlayer.setHealth(0);
                             break;
                         // Ender eye -> set the player as default spectator
                         case ENDER_EYE:
-                            sendCommand(player, "defaultspectate", managedPlayerName, "");
+                            DefaultSpectate.execute(player, new String[]{managedPlayerName});
                             break;
                         // Snowball -> freeze the player
                         case SNOWBALL:
-                            sendCommand(player, "freeze", managedPlayerName, "");
+                            FreezeBanned.execute(player, new String[]{managedPlayerName});
                             break;
-                        // IMMUNITIES
-                        // Totem -> Deathban
+
+                        // Immunities
+
+                        // Totem -> deathban
                         case TOTEM_OF_UNDYING:
-                            sendCommand(player, "setimmunity", managedPlayerName, " deathban");
+                            SetImmunity.execute(player, new String[]{managedPlayerName, "deathban"});
                             break;
-                        // Hay -> Immortality
+                        // Hay -> immortality
                         case HAY_BLOCK:
-                            sendCommand(player, "setimmunity", managedPlayerName, " immortality");
+                            SetImmunity.execute(player, new String[]{managedPlayerName, "immortality"});
                             break;
-                        // Piston -> Movement
+                        // Piston -> movement
                         case PISTON:
-                            sendCommand(player, "setimmunity", managedPlayerName, " move");
+                            SetImmunity.execute(player, new String[]{managedPlayerName, "move"});
                             break;
-                        // Snow -> Freeze
+                        // Snow -> freeze
                         case SNOW_BLOCK:
-                            sendCommand(player, "setimmunity", managedPlayerName, " freeze");
+                            SetImmunity.execute(player, new String[]{managedPlayerName, "freeze"});
                             break;
-                        // Door -> Join & Leave messages
+                        // Door -> join & leave messages
                         case OAK_DOOR:
-                            sendCommand(player, "setimmunity", managedPlayerName, " joinquit");
+                            SetImmunity.execute(player, new String[]{managedPlayerName, "joinquit"});
                             break;
                     }
                     // If clicked item is not an empty slot, play click sound
@@ -215,10 +203,5 @@ public class InventoryListener implements Listener {
                 }
             }
         }
-    }
-
-    // Shortcut for Bukkit.dispatchCommand
-    private static void sendCommand(Player sender, String name, String target, String arg){
-        Bukkit.dispatchCommand(sender, name + " " + target + arg);
     }
 }

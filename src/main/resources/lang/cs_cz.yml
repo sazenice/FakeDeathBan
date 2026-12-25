@@ -1,48 +1,133 @@
 ### Zprávy pluginu
 
-enabling: "Zapíná se FakeDeathban"
-disabling: "Vypíná se FakeDeathban"
-r-command: "Registruji příkaz "
-r-listener: "Registruji posluchače"
+plugin:
+  enabling: "Zapíná se FakeDeathban"
+  disabling: "Vypíná se FakeDeathban"
+  register-command: "Registruji příkaz "
+  register-listener: "Registruji posluchače "
+  loaded: "&a===  Plugin načten   ==="
+  support: "&6Podpor vývojáře <3 https://github.com/sponsors/sazenice"
+  update-available: "&aNová verze je dostupná: &e%s&a (aktuální: &e%s&a)"
+  update-download: "&aStáhni z: &bhttps://modrinth.com/plugin/fakedeathban"
 
 ### Příkazové zprávy
 
-defg-s: "Výchozí herní mód po oživení: %s"
-defg-f-1: "Nedostatek argumentů! /defg <gamemode>"
-defg-f-2: "Gamemode musí být 'adventure', 'creative', 'survival' nebo 'spectator'!"
-defs-s: "Výchozí spectatovaný hráč: %s"
-spectate-s: "Nyní spectatuješ: %s"
-spectate-1-f: "Nedostatek argumenů! /spectate <hráč>!"
-spectate-2-f: "Nemáš spectator mód!"
-revive-1-s: "Všichni hráči byli oživeni a teleportování k tobě"
-revive-2-s: "Hráč %s byl oživen"
-freeze-1-s: "Všichni mrtví hráči byli zmraženi"
-freeze-2-s: "Hráč %s byl zmražen"
-freeze-1-f: "Hráč %s již je zmražen"
-freeze-2-f: "Jsi zmražen"
-unfreeze-1-s: "Všichni hráči byli rozmraženi"
-unfreeze-2-s: "Hráč %s byl rozmražen"
-unfreeze-1-f: "Hráč %s není zmražen"
-setsound-1-f: "První argument musí být 'death' nebo 'revive'"
-setsound-2-f: "Nedostatek argumentů! /setsound <death|revive> <zvuk>"
-setsound-3-f: "Zvuk %s neexistuje"
-setsound-1-s: "Death sound byl nastaven na %s"
-setsound-2-s: "Revive sound byl nastaven na %s"
-setsound-3-s: "%s sound byl odstraněn"
-setimmunity-1-f: "Příkaz musí být ve formátu /setimmunity <hráč> <imunita...>"
-setimmunity-1-s: "Hráči %s bylo přidáno oprávnění %s"
-setimmunity-2-s: "Hráči %s bylo odebráno oprávnění %s"
-toggle-on: "Posluchači se zapli"
-toggle-off: "Posluchači se vypli"
-p-f: "Nemůžeš tento příkaz spustit z konsole anebo příkazového bloku!"
-p-db-f: "Hráč %s nemá deathban"
-p-immune: "Hráč %s má imunitu!"
-player-not-found: "Hráč %s neexistuje nebo je offline."
-simulateban-1-f: "Nedostatek argumentů! /simulateban <hráč> <zpráva>"
-deathlightning-toggle: "Blesk po smrti %s"
+commands:
+  fdb:
+    usage-error: "Použití: /fdb <příkaz>"
+    unknown-subcommand: "Neznámý příkaz. Použij /fdb help"
+
+  default-gamemode:
+    set: "Výchozí herní mód po oživení: %s"
+    usage-error: "Nedostatek argumentů! /defg <herní mód>"
+    invalid-gamemode-error: "Herní mód musí být 'adventure', 'creative', 'survival' nebo 'spectator'!"
+
+  default-spectate:
+    set: "Výchozí sledovaný hráč: %s"
+    usage-error: "/defaultspectate <hráč>"
+
+  spectate:
+    success: "Nyní sleduješ: %s"
+    usage-error: "Nedostatek argumentů! /spectate <hráč>!"
+    not-spectator-error: "Musíš být v režimu diváka!"
+
+  revive:
+    all-success: "Všichni hráči byli oživeni a teleportováni k tobě"
+    success: "Hráč %s byl oživen"
+    renamed-notice: "Tento příkaz byl přejmenován na /revive"
+
+  freeze:
+    all-success: "Všichni mrtví hráči byli zmraženi"
+    success: "Hráč %s byl zmražen"
+    already-frozen-error: "Hráč %s již je zmražen"
+
+  unfreeze:
+    all-success: "Všichni hráči byli rozmraženi"
+    success: "Hráč %s byl rozmražen"
+    not-frozen-error: "Hráč %s není zmražen"
+
+  set-sound:
+    invalid-type-error: "První argument musí být 'death' nebo 'revive'"
+    usage-error: "Nedostatek argumentů! /setsound <death|revive> <zvuk>"
+    invalid-sound-error: "Zvuk %s neexistuje"
+    death-set: "Zvuk smrti byl nastaven na %s"
+    revive-set: "Zvuk oživení byl nastaven na %s"
+    removed: "Zvuk %s byl odstraněn"
+
+  set-immunity:
+    usage-error: "Příkaz musí být ve formátu /setimmunity <hráč> <imunita...>"
+    invalid-immunity-error: "Neplatný typ imunity!"
+    granted: "Hráči %s bylo přidáno oprávnění %s"
+    removed: "Hráči %s bylo odebráno oprávnění %s"
+
+  toggle:
+    enabled: "Posluchači se zapli"
+    disabled: "Posluchači se vypnuli"
+
+  simulate-ban:
+    usage-error: "Nedostatek argumentů! /simulateban <hráč> <zpráva>"
+
+  immortality:
+    title: "Nesmrtelnost"
+    enabled: "Nesmrtelnost ZAPNUTA"
+    enabled-title: "Nesmrtelnost ZAPNUTA!"
+    enabled-action-bar: "Nesmrtelnost ZAPNUTA!"
+    disabled: "Nesmrtelnost VYPNUTA"
+    disabled-title: "Nesmrtelnost VYPNUTA!"
+    disabled-action-bar: "Nesmrtelnost VYPNUTA!"
+
+  list:
+    title: "Seznam banů:"
+    empty: "(prázdné)"
+    entry: "- %s (%s)"
+    entry-unknown: "- %s"
+
+  death-lightning:
+    toggle: "Blesk po smrti %s"
+
+  reload:
+    usage-error: "Neznámý příkaz. Použij /fdb help"
+    success: "Konfigurace načtena"
+
+### Zprávy rozhraní GUI
+
+gui:
+  title: "FakeDeathBan"
+  joinquit-name: "JoinQuit"
+  joinquit-lore: "Klikni pro povolení zpráv o připojení a odpojené"
+  freeze-name: "Zmražení"
+  freeze-lore: "Klikni pro povolení imunity vůči zmražení"
+  move-name: "Pohyb"
+  move-lore: "Klikni pro povolení pohybu"
+  immortality-name: "Nesmrtelnost"
+  immortality-lore: "Klikni pro povolení imunity vůči nesmrtelnosti"
+  deathban-name: "Deathban"
+  deathban-lore: "Klikni pro povolení imunity vůči deathbanu"
+  freeze-player-name: "Zmražení"
+  freeze-player-lore: "Klikni pro zmražení hráče"
+  spectator-name: "Výchozí sledovaný"
+  spectator-lore: "Klikni pro nastavení výchozího sledovaného hráče"
+  kill-name: "Zabít"
+  kill-lore: "Klikni pro zabití hráče"
+  revive-name: "Oživit"
+  revive-lore: "Klikni pro oživení hráče"
+  revive-lore-2: "Funguje pouze pokud je cíl mrtvý"
+  error-lore: "Chyba!"
+  error-player-offline: "Hráč není online!"
+  error-icon: "X"
+
+### Sdílené zprávy
+
+common:
+  console-only-error: "Nemůžeš tento příkaz spustit z konsole anebo příkazového bloku!"
+  no-deathban-error: "Hráč %s nemá deathban"
+  immune-error: "Hráč %s má imunitu!"
+  player-not-found: "Hráč %s neexistuje nebo je offline!"
 
 ### Zprávy posluchačů
 
-join-s: "Připojovací zpráva byla utišena"
-leave-s: "Odpojovací zpráva byla utišena"
-move-f: "Máš deathban a hráč na spectatování opustil hru. /spectate <jiný hráč>"
+listeners:
+  join-muted: "Připojovací zpráva byla utišena"
+  leave-muted: "Odpojovací zpráva byla utišena"
+  frozen-error: "Jsi zmražen"
+  spectated-left-error: "Máš deathban a hráč, kterého sleduješ, opustil hru. Použij /spectate <jiný hráč>"

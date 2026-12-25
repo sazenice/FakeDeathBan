@@ -1,45 +1,50 @@
 package org.dpdns.sazenice.fakeDeathBan.commands;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.other.Messages;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class Spectate implements CommandExecutor {
 
-    @Override
-
-    public boolean onCommand(@NonNull CommandSender commandSender,@NonNull Command command,@NonNull String s, String @NonNull [] strings) {
-
-        if (!(commandSender instanceof Player player)) {
-            commandSender.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("p-f"));
-            return true;
+    public static void execute(CommandSender sender, String[] args){
+        // Only players have a spectator target; the console cannot spectate
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.console-only-error"));
+            return;
         }
-        if(strings.length < 1){
-            commandSender.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("spectate-1-f"));
-            return true;
+        // /fdb spectate <player> - a target name is required
+        if(args.length < 1){
+            sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.spectate.usage-error"));
+            return;
         }
 
-        Player target = Bukkit.getPlayer(strings[0]);
+        // Targets must be online
+        Player target = Bukkit.getPlayer(args[0]);
 
         if (target == null) {
-            player.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("player-not-found", strings[0]));
-            return true;
+            player.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.player-not-found", args[0]));
+            return;
         }
 
+        // Only players already in spectator mode can change targets
         if (player.getGameMode() == GameMode.SPECTATOR){
             player.setSpectatorTarget(target);
-            player.sendMessage(FakeDeathBan.prefix + ChatColor.GREEN + Messages.getMessage("spectate-s", target.getDisplayName()));
+            player.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.spectate.success", target.name()));
         }else{
-            player.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("spectate-2-f"));
+            player.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.spectate.not-spectator-error"));
         }
 
+    }
+
+    @Override
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
+        execute(sender, args);
         return true;
     }
 }

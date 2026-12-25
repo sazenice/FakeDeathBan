@@ -1,9 +1,5 @@
 package org.dpdns.sazenice.fakeDeathBan.listeners;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.other.Messages;
-import org.dpdns.sazenice.fakeDeathBan.other.UpdateChecker;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,6 +7,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import org.dpdns.sazenice.fakeDeathBan.global.Config;
+import org.dpdns.sazenice.fakeDeathBan.other.UpdateChecker;
 
 public class JoinQuitListener implements Listener {
     // Plugin instance
@@ -23,9 +22,9 @@ public class JoinQuitListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event){
         // Auto-cancel condition: Enabled?
-        if (!FakeDeathBan.isEnabled) {return;}
+        if (!FakeDeathBan.isEnabled) return;
 
-        FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling join event");
+        FakeDeathBan.sendDebug("Handling join event");
 
         Player player = event.getPlayer();
 
@@ -34,7 +33,7 @@ public class JoinQuitListener implements Listener {
 
         // Cancel join message if player isn't immune
         if (!plugin.immunityManager.hasImmunity(player, "joinquit")){
-            event.setJoinMessage(null);
+            event.joinMessage(null);
         }
 
         // If player is OP and there is an update available, send update message
@@ -45,15 +44,13 @@ public class JoinQuitListener implements Listener {
         // If immortality is enabled
         if (FakeDeathBan.isImmortality){
             // Auto-cancel condition: Immune?
-            if (plugin.immunityManager.hasImmunity(player, "immortality")){return;}
-            // If not in the list, add them
-            if (!(FakeDeathBan.immortalityBar.getPlayers().contains(player))){
-                FakeDeathBan.immortalityBar.addPlayer(player);
-            }
+            if (plugin.immunityManager.hasImmunity(player, "immortality")) return;
+            // Show the boss bar to non-immune players
+            player.showBossBar(FakeDeathBan.immortalityBar);
             // Apply saturation
             player.addPotionEffect(new PotionEffect(PotionEffectType.SATURATION, PotionEffect.INFINITE_DURATION, 0));
             // Make player immortal (if Immortality mode 1)
-            player.setInvulnerable(!plugin.getConfig().getBoolean("damage-immortal"));
+            player.setInvulnerable(!Config.getBoolean("damage-immortal"));
         }
     }
 
@@ -63,15 +60,15 @@ public class JoinQuitListener implements Listener {
         Player player = event.getPlayer();
 
         // Remove player immunities
-        plugin.immunityManager.removeAttachments(player.getUniqueId());
+        plugin.immunityManager.removeAttachments(player);
         // Remove player from immortality bar
-        FakeDeathBan.immortalityBar.removePlayer(event.getPlayer());
-        if (!FakeDeathBan.isEnabled) {return;}
-        FakeDeathBan.sendDebug(ChatColor.AQUA + "Handling leave event");
+        player.hideBossBar(FakeDeathBan.immortalityBar);
+        if (!FakeDeathBan.isEnabled) return;
+        FakeDeathBan.sendDebug("Handling leave event");
 
         // If player is immune, cancel leave message
         if (plugin.immunityManager.hasImmunity(player, "joinquit")){
-            event.setQuitMessage(null);
+            event.quitMessage(null);
         }
     }
 }

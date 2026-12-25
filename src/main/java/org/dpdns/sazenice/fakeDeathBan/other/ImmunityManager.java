@@ -1,49 +1,54 @@
 package org.dpdns.sazenice.fakeDeathBan.other;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachment;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class ImmunityManager {
 
+    // Immunity types list (deathban, freeze, move,...)
     public static final String[] IMMUNITY_TYPES = {"deathban", "freeze", "move", "joinquit", "immortality"};
 
+    // Plugin instance, folder definition, files definition, attachments defintion
     private final FakeDeathBan plugin;
     private final File folder;
     private final Map<String, YamlConfiguration> files = new HashMap<>();
     private final Map<UUID, Map<String, PermissionAttachment>> attachments = new HashMap<>();
 
     public ImmunityManager(FakeDeathBan plugin) {
+        // Set plugin
         this.plugin = plugin;
+        // Get the folder "immunity"
         this.folder = new File(plugin.getDataFolder(), "immunity");
-        if (!folder.exists()) //noinspection ResultOfMethodCallIgnored
-            folder.mkdirs();
+        // If it doesn't exist, make it
+        if (!folder.exists()) {
+            if (folder.mkdirs()){
+                FakeDeathBan.sendDebug("Created folder immunity");
+            }
+        }
+        // Add a YAML configuration inside the folder for every immunity type
         for (String type : IMMUNITY_TYPES) {
             files.put(type, YamlConfiguration.loadConfiguration(new File(folder, type + ".yml")));
         }
     }
 
-    public boolean hasImmunity(Player player, String type){
-        return hasImmunity(player.getUniqueId(), type);
-    }
-
-    public boolean hasImmunity(UUID uuid, String type) {
+    // Function to check if a player has immunity
+    public boolean hasImmunity(Player player, String type) {
+        UUID uuid = player.getUniqueId();
         YamlConfiguration data = files.get(type);
         if (data == null) return false;
         return data.getStringList("immune").contains(uuid.toString());
     }
 
-    public void setImmunity(UUID uuid, String type, boolean value) {
+    // Function to set immunity to a player
+    public void setImmunity(Player player, String type, boolean value) {
+        UUID uuid = player.getUniqueId();
         YamlConfiguration data = files.get(type);
         if (data == null) return;
         List<String> list = new ArrayList<>(data.getStringList("immune"));
@@ -56,59 +61,49 @@ public class ImmunityManager {
         save(type);
     }
 
+    // Function to apply immunities to a player
     public void applyImmunities(Player player) {
-        UUID uuid = player.getUniqueId();
-        removeAttachments(uuid);
+        removeAttachments(player);
         for (String type : IMMUNITY_TYPES) {
             String node = "fakedeathban.bypass." + type;
-            if (hasImmunity(uuid, type) && !player.hasPermission(node)) {
+            if (hasImmunity(player, type) && !player.hasPermission(node)) {
                 attach(player, node);
             }
         }
     }
 
-    public void grantImmunity(Player player, String type) {
-        String node = "fakedeathban.bypass." + type;
-        if (!player.hasPermission(node)) {
-            attach(player, node);
-        }
-    }
-
-    public void revokeImmunity(Player player, String type) {
-        removeAttachment(player.getUniqueId(), "fakedeathban.bypass." + type);
-    }
-
-    public void removeAttachments(UUID uuid) {
+    // Function to remove permission attachments from a player
+    public void removeAttachments(Player player) {
+        UUID uuid = player.getUniqueId();
         Map<String, PermissionAttachment> map = attachments.remove(uuid);
         if (map == null) return;
-        Player player = Bukkit.getPlayer(uuid);
         for (PermissionAttachment attachment : map.values()) {
-            if (player != null) player.removeAttachment(attachment);
+            player.removeAttachment(attachment);
         }
     }
 
+    // Function to remove ALL permission attachments
     public void removeAllAttachments() {
         for (UUID uuid : new ArrayList<>(attachments.keySet())) {
-            removeAttachments(uuid);
+            Player player;
+            if (Bukkit.getPlayer(uuid) == null){
+                player = Bukkit.getOfflinePlayer(uuid).getPlayer();
+            }else{
+                player = Bukkit.getPlayer(uuid);
+            }
+            if(player == null) continue;
+            removeAttachments(player);
         }
     }
 
+    // Function to add permission attachments to a player
     private void attach(Player player, String node) {
         PermissionAttachment attachment = player.addAttachment(plugin);
         attachment.setPermission(node, true);
         attachments.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>()).put(node, attachment);
     }
 
-    private void removeAttachment(UUID uuid, String node) {
-        Map<String, PermissionAttachment> map = attachments.get(uuid);
-        if (map == null) return;
-        PermissionAttachment attachment = map.remove(node);
-        if (attachment != null) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null) player.removeAttachment(attachment);
-        }
-    }
-
+    // Function to save permission files
     private void save(String type) {
         YamlConfiguration data = files.get(type);
         if (data == null) return;

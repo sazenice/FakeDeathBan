@@ -1,48 +1,133 @@
 ### Plugin Messages
 
-enabling: "Enabling FakeDeathban"
-disabling: "Disabling FakeDeathban"
-r-command: "Registering command "
-r-listener: "Registering listener "
+plugin:
+  enabling: "Enabling FakeDeathban"
+  disabling: "Disabling FakeDeathban"
+  register-command: "Registering command "
+  register-listener: "Registering listener "
+  loaded: "&a===  Plugin loaded   ==="
+  support: "&6Support the developer <3 https://github.com/sponsors/sazenice"
+  update-available: "&aNew version available: &e%s&a (current: &e%s&a)"
+  update-download: "&aDownload at: &bhttps://modrinth.com/plugin/fakedeathban"
 
 ### Command Messages
 
-defg-s: "Default game mode after respawn: %s"
-defg-f-1: "Insufficient arguments! /defg <gamemode>"
-defg-f-2: "Gamemode must be 'adventure', 'creative', 'survival', or 'spectator'!"
-defs-s: "Default spectated player: %s"
-spectate-s: "You are now spectating: %s"
-spectate-1-f: "Insufficient arguments! /spectate <player>!"
-spectate-2-f: "You do not have spectator mode!"
-revive-1-s: "All players have been revived and were teleported to you"
-revive-2-s: "Player %s has been revived"
-freeze-1-s: "All dead players have been frozen"
-freeze-2-s: "Player %s has been frozen"
-freeze-1-f: "Player %s is already frozen"
-freeze-2-f: "You are frozen"
-unfreeze-1-s: "All players have been unfrozen"
-unfreeze-2-s: "Player %s has been unfrozen"
-unfreeze-1-f: "Player %s is not frozen"
-setsound-1-f: "The first argument must be 'death' or 'revive'"
-setsound-2-f: "Insufficient arguments! /setsound <death|revive> <sound>"
-setsound-3-f: "Sound %s does not exist"
-setsound-1-s: "Death sound has been set to %s"
-setsound-2-s: "Revive sound has been set to %s"
-setsound-3-s: "%s sound has been removed"
-setimmunity-1-f: "Command must be in the format /setimmunity <player> <immunity...>"
-setimmunity-1-s: "Player %s has been granted permission %s"
-setimmunity-2-s: "Player %s has had permission %s removed"
-toggle-on: "Listeners have been turned on"
-toggle-off: "Listeners have been turned off"
-p-f: "You cannot run this command from the console or a command block!"
-p-db-f: "Player %s does not have a deathban"
-p-immune: "Player %s has immunity!"
-player-not-found: "Player %s does not exist or is offline."
-simulateban-1-f: "Insufficient arguments! /simulateban <player> <message>"
-deathlightning-toggle: "Lightning on death %s"
+commands:
+  fdb:
+    usage-error: "Usage: /fdb <command>"
+    unknown-subcommand: "Unknown subcommand. Use /fdb help"
 
-### Listener messages
+  default-gamemode:
+    set: "Default game mode after respawn: %s"
+    usage-error: "Insufficient arguments! /defg <gamemode>"
+    invalid-gamemode-error: "Gamemode must be 'adventure', 'creative', 'survival', or 'spectator'!"
 
-join-s: "The join message was muted"
-leave-s: "The leave message was muted"
-move-f: "You have a deathban and the player you are spectating has left the game. /spectate <another player>"
+  default-spectate:
+    set: "Default spectated player: %s"
+    usage-error: "/defaultspectate <player>"
+
+  spectate:
+    success: "You are now spectating: %s"
+    usage-error: "Insufficient arguments! /spectate <player>!"
+    not-spectator-error: "You must be in spectator mode!"
+
+  revive:
+    all-success: "All players have been revived and teleported to you"
+    success: "Player %s has been revived"
+    renamed-notice: "This command has been renamed to /revive"
+
+  freeze:
+    all-success: "All dead players have been frozen"
+    success: "Player %s has been frozen"
+    already-frozen-error: "Player %s is already frozen"
+
+  unfreeze:
+    all-success: "All players have been unfrozen"
+    success: "Player %s has been unfrozen"
+    not-frozen-error: "Player %s is not frozen"
+
+  set-sound:
+    invalid-type-error: "The first argument must be 'death' or 'revive'"
+    usage-error: "Insufficient arguments! /setsound <death|revive> <sound>"
+    invalid-sound-error: "Sound %s does not exist"
+    death-set: "Death sound has been set to %s"
+    revive-set: "Revive sound has been set to %s"
+    removed: "%s sound has been removed"
+
+  set-immunity:
+    usage-error: "Command must be in the format /setimmunity <player> <immunity...>"
+    invalid-immunity-error: "Invalid immunity type!"
+    granted: "Player %s has been granted permission %s"
+    removed: "Player %s has had permission %s removed"
+
+  toggle:
+    enabled: "Listeners have been turned on"
+    disabled: "Listeners have been turned off"
+
+  simulate-ban:
+    usage-error: "Insufficient arguments! /simulateban <player> <message>"
+
+  immortality:
+    title: "Immortality"
+    enabled: "Immortality ON"
+    enabled-title: "Immortality ON!"
+    enabled-action-bar: "Immortality ON!"
+    disabled: "Immortality OFF"
+    disabled-title: "Immortality OFF!"
+    disabled-action-bar: "Immortality OFF!"
+
+  list:
+    title: "Banlist:"
+    empty: "(empty)"
+    entry: "- %s (%s)"
+    entry-unknown: "- %s"
+
+  death-lightning:
+    toggle: "Lightning on death %s"
+
+  reload:
+    usage-error: "Unknown subcommand. Use /fdb help"
+    success: "Config reloaded"
+
+### GUI Messages
+
+gui:
+  title: "FakeDeathBan"
+  joinquit-name: "JoinQuit"
+  joinquit-lore: "Click to allow Join/Quit messages"
+  freeze-name: "FreezeBanned"
+  freeze-lore: "Click to allow freeze immunity"
+  move-name: "Move"
+  move-lore: "Click to allow movement"
+  immortality-name: "Immortality"
+  immortality-lore: "Click to allow immortality immunity"
+  deathban-name: "Deathban"
+  deathban-lore: "Click to allow deathban immunity"
+  freeze-player-name: "FreezeBanned"
+  freeze-player-lore: "Click to freeze a player"
+  spectator-name: "Default spectator"
+  spectator-lore: "Click to set the default spectator"
+  kill-name: "Kill"
+  kill-lore: "Click to kill the player"
+  revive-name: "Revive"
+  revive-lore: "Click to revive the player"
+  revive-lore-2: "Works only if the target is dead"
+  error-lore: "Error!"
+  error-player-offline: "Player isn't online!"
+  error-icon: "X"
+
+### Shared Messages
+
+common:
+  console-only-error: "You cannot run this command from the console or a command block!"
+  no-deathban-error: "Player %s does not have a deathban"
+  immune-error: "Player %s has immunity!"
+  player-not-found: "Player %s does not exist or is offline!"
+
+### Listener Messages
+
+listeners:
+  join-muted: "The join message was muted"
+  leave-muted: "The leave message was muted"
+  frozen-error: "You are frozen"
+  spectated-left-error: "You have a deathban and the player you are spectating has left the game. Use /spectate <another player>"

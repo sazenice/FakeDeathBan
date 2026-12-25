@@ -3,6 +3,8 @@ deathbanned: []
 # List of frozen players **DO NOT MODIFY**
 frozen: []
 
+prefix: "[<light_purple><b>FakeDeathBan<reset>] "
+
 # Player that is spectated when dead
 default-spectator: "sazenice"
 # Gamemode after revival

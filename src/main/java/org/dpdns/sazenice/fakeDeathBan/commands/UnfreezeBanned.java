@@ -1,52 +1,56 @@
 package org.dpdns.sazenice.fakeDeathBan.commands;
 
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
-import org.dpdns.sazenice.fakeDeathBan.other.Messages;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
+import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class UnfreezeBanned implements CommandExecutor {
 
-    private final FakeDeathBan plugin;
+    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
 
-    public UnfreezeBanned(FakeDeathBan plugin) {
-        this.plugin = plugin;
-    }
-
-    @Override
-    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-
+    public static void execute(CommandSender sender, String[] args){
+        // /fdb unfreezebanned [player...] - with no arguments, release every online player
         if (args.length == 0) {
 
             for (Player player : Bukkit.getOnlinePlayers()) {
                 FakeDeathBan.frozen.remove(player.getUniqueId().toString());
             }
-            sender.sendMessage(FakeDeathBan.prefix + ChatColor.GREEN + Messages.getMessage("unfreeze-1-s"));
+            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.all-success"));
         } else {
 
+            // With arguments, release only the named players
             for (String arg : args) {
                 Player target = Bukkit.getPlayer(arg);
 
+                // Targets must be online
                 if (target == null) {
-                    sender.sendMessage(FakeDeathBan.prefix + ChatColor.RED + Messages.getMessage("player-not-found", arg));
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.player-not-found", arg));
                     continue;
                 }
                 String uuid = target.getUniqueId().toString();
 
+                // remove() returns false when the player wasn't frozen
                 if (FakeDeathBan.frozen.remove(uuid)) {
-                    sender.sendMessage(FakeDeathBan.prefix + ChatColor.GREEN + Messages.getMessage("unfreeze-2-s", target.getDisplayName()));
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.success", target.getDisplayName()));
                 } else {
-                    sender.sendMessage(FakeDeathBan.prefix + ChatColor.YELLOW + Messages.getMessage("unfreeze-1-f", target.getDisplayName()));
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.unfreeze.not-frozen-error", target.getDisplayName()));
                 }
             }
         }
 
+        // Persist the updated frozen list
         plugin.saveFrozen();
+    }
+
+    @Override
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
+        execute(sender, args);
         return true;
     }
 }
