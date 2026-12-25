@@ -73,6 +73,7 @@ public class Messages {
     }
 
     // Plain-text variant for places that only need the message text (title matching, etc.)
+    @SuppressWarnings("unused")
     public static String getPlain(String path, Object... args) {
         return PlainTextComponentSerializer.plainText().serialize(getMessage(path, args));
     }

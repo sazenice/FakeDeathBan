@@ -51,6 +51,7 @@ public class Config {
     }
 
     // Integer getter; falls back to the bundled default
+    @SuppressWarnings("unused")
     public static int getInt(String path) {
         if (config.isInt(path)) return config.getInt(path);
 

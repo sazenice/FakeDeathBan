@@ -52,16 +52,16 @@ public class FreezeBanned implements CommandExecutor {
 
             // Only deathbanned players can be frozen
             if (!FakeDeathBan.deathbanned.contains(uuid)) {
-                sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.no-deathban-error", target.getDisplayName()));
+                sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.no-deathban-error", target.name()));
                 continue;
             }
 
             // Report whether the player was newly frozen or already frozen
             if (!FakeDeathBan.frozen.contains(uuid)) {
                 FakeDeathBan.frozen.add(uuid);
-                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.success", target.getDisplayName()));
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.success", target.name()));
             } else {
-                sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.freeze.already-frozen-error", target.getDisplayName()));
+                sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.freeze.already-frozen-error", target.name()));
             }
         }
 

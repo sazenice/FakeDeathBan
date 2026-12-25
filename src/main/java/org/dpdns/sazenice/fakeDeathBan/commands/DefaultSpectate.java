@@ -13,8 +13,6 @@ import org.jspecify.annotations.NonNull;
 
 public class DefaultSpectate implements CommandExecutor {
 
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
-
     public static void execute(CommandSender sender, String[] args){
         // /fdb defaultspectate <player> - a target name is required
         if (args.length < 1) {
@@ -35,12 +33,12 @@ public class DefaultSpectate implements CommandExecutor {
         Config.save();
 
         // Confirm the new default spectator
-        sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-spectate.set", target.getDisplayName()));
+        sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-spectate.set", target.name()));
 
     }
 
     @Override
-    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String[] args) {
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         execute(sender, args);
         return true;
     }

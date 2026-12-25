@@ -17,9 +17,7 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class Immortality implements CommandExecutor {
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
-
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender){
         // Turning immortality on: release deathbans first, then give everyone the effects
         if (!FakeDeathBan.isImmortality){
             Bukkit.dispatchCommand(sender, "revive");
@@ -64,7 +62,7 @@ public class Immortality implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender);
         return true;
     }
 }

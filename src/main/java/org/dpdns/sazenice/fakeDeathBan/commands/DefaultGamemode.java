@@ -12,8 +12,6 @@ import org.jspecify.annotations.NonNull;
 import java.util.Objects;
 
 public class DefaultGamemode implements CommandExecutor {
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
-
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
         execute(sender, args);

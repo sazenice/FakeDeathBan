@@ -12,8 +12,6 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class SetSound implements CommandExecutor {
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
-
     public static void execute(CommandSender sender, String[] args){
         // /fdb setsound <death|revive> [sound] - at least the sound type is required
         if (args.length < 1) {

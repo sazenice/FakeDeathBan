@@ -37,9 +37,9 @@ public class UnfreezeBanned implements CommandExecutor {
 
                 // remove() returns false when the player wasn't frozen
                 if (FakeDeathBan.frozen.remove(uuid)) {
-                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.success", target.getDisplayName()));
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.success", target.name()));
                 } else {
-                    sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.unfreeze.not-frozen-error", target.getDisplayName()));
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.unfreeze.not-frozen-error", target.name()));
                 }
             }
         }

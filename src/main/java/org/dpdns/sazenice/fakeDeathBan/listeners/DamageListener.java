@@ -10,12 +10,6 @@ import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
 import org.dpdns.sazenice.fakeDeathBan.global.Config;
 
 public class DamageListener implements Listener {
-    // Plugin instance
-    private final FakeDeathBan plugin;
-    public DamageListener(FakeDeathBan plugin) {
-        this.plugin = plugin;
-    }
-
     // Damage event handler
     @EventHandler
     public void onDamage(EntityDamageEvent event){

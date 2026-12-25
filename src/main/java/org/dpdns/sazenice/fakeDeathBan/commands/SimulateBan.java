@@ -13,8 +13,6 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class SimulateBan implements CommandExecutor {
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
-
     public static void execute(CommandSender sender, String[] args){
         // /fdb simulateban <player> <message> - needs a player name and a message
         if (args.length < 2){ sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.simulate-ban.usage-error")); return; }

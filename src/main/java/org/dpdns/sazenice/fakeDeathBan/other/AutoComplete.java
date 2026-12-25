@@ -1,16 +1,21 @@
 package org.dpdns.sazenice.fakeDeathBan.other;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 public class AutoComplete implements TabCompleter {
@@ -45,23 +50,13 @@ public class AutoComplete implements TabCompleter {
                             String token = args[2] == null ? "" : args[2].toLowerCase();
                             List<String> sounds = new ArrayList<>();
                             try {
-                                Iterable<Sound> iterable = List.of(Sound.values());
-                                for (Sound s : iterable) {
+                                for (Sound s : Registry.SOUNDS) {
                                     String soundName;
-                                    try {
-                                        soundName = s.getKey().toString();
-                                    } catch (Throwable t) {
-                                        soundName = s.name();
-                                    }
+                                    soundName = Registry.SOUNDS.getKeyOrThrow(s).toString();
                                     if (soundName.toLowerCase().contains(token)) sounds.add(soundName);
                                 }
-                            } catch (Throwable t) {
-                                try {
-                                    for (Sound s : Sound.values()) {
-                                        String soundName = s.name();
-                                        if (soundName.toLowerCase().contains(token)) sounds.add(soundName);
-                                    }
-                                } catch (Throwable ignored) {}
+                            } catch (NoSuchElementException e) {
+                                FakeDeathBan.sendMessage(Component.text("No such sound element: " + e.getCause(), NamedTextColor.RED));
                             }
                             Collections.sort(sounds);
                             return sounds;
@@ -122,23 +117,12 @@ public class AutoComplete implements TabCompleter {
                     List<String> sounds = new ArrayList<>();
 
                     try {
-                        Iterable<Sound> iterable = List.of(Sound.values());
-                        for (Sound s : iterable) {
-                            String soundName;
-                            try {
-                                soundName = s.getKey().toString();
-                            } catch (Throwable t) {
-                                soundName = s.name();
-                            }
+                        for (Sound s : Registry.SOUNDS) {
+                            String soundName = Registry.SOUNDS.getKeyOrThrow(s).toString();
                             if (soundName.toLowerCase().contains(token)) sounds.add(soundName);
                         }
-                    } catch (NoSuchMethodError | NoClassDefFoundError e) {
-                        for (Sound s : Sound.values()) {
-                            String soundName = s.name();
-                            if (soundName.toLowerCase().contains(token)) sounds.add(soundName);
-                        }
-                    } catch (Throwable t) {
-                        t.printStackTrace();
+                    } catch(NoSuchElementException e){
+                        FakeDeathBan.sendMessage(Component.text("No such sound element: " + e.getCause(), NamedTextColor.RED));
                     }
 
                     Collections.sort(sounds);

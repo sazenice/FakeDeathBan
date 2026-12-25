@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public class List implements CommandExecutor {
 
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender){
         // Start the output with the localized ban list title (/fdb fdblist)
         Component message = Messages.prefixed(NamedTextColor.GREEN, "commands.list.title");
 
@@ -46,7 +46,7 @@ public class List implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender);
         return true;
     }
 }
