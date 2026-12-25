@@ -126,7 +126,7 @@ public final class FakeDeathBan extends JavaPlugin implements Listener {
         registerEvent(new JoinQuitListener(this));
         registerEvent(new DeathListener(this));
         registerEvent(new InventoryListener());
-        registerEvent(new DamageListener(this));
+        registerEvent(new DamageListener());
 
         sendDebug("Event listeners registered");
 

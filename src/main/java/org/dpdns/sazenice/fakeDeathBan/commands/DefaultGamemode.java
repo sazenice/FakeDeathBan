@@ -4,7 +4,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.dpdns.sazenice.fakeDeathBan.FakeDeathBan;
 import org.dpdns.sazenice.fakeDeathBan.global.Config;
 import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
