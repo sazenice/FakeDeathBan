@@ -13,9 +13,13 @@ import org.jspecify.annotations.NonNull;
 
 public class Revive implements CommandExecutor {
 
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
+    private final FakeDeathBan plugin;
 
-    public static void execute(CommandSender sender, String[] args){
+    public Revive(FakeDeathBan plugin) {
+        this.plugin = plugin;
+    }
+
+    public void execute(CommandSender sender, String[] args, boolean output){
         // Resolve the configured revive sound once, if one is set
         Sound sound = null;
         String soundString = Config.getString("revive-sound");
@@ -55,8 +59,9 @@ public class Revive implements CommandExecutor {
             // Persist both lists and report the bulk result
             plugin.saveDeathbanned();
             plugin.saveFrozen();
-
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.revive.all-success"));
+            if(output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.revive.all-success"));
+            }
         }
 
         // With arguments, revive only the named players
@@ -84,7 +89,9 @@ public class Revive implements CommandExecutor {
                         onlinePlayer.showPlayer(plugin, target);
                     }
                 }
-                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.revive.success", target.name()));
+                if (output) {
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.revive.success", target.name()));
+                }
             } else {
                 // Players without a deathban are left untouched
                 sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "common.no-deathban-error", target.name()));
@@ -119,7 +126,7 @@ public class Revive implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

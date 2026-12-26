@@ -12,16 +12,22 @@ import org.jspecify.annotations.NonNull;
 
 public class UnfreezeBanned implements CommandExecutor {
 
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
+    private final FakeDeathBan plugin;
 
-    public static void execute(CommandSender sender, String[] args){
+    public UnfreezeBanned(FakeDeathBan plugin) {
+        this.plugin = plugin;
+    }
+
+    public void execute(CommandSender sender, String[] args, boolean output){
         // /fdb unfreezebanned [player...] - with no arguments, release every online player
         if (args.length == 0) {
 
             for (Player player : Bukkit.getOnlinePlayers()) {
                 FakeDeathBan.frozen.remove(player.getUniqueId().toString());
             }
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.all-success"));
+            if(output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.all-success"));
+            }
         } else {
 
             // With arguments, release only the named players
@@ -37,7 +43,9 @@ public class UnfreezeBanned implements CommandExecutor {
 
                 // remove() returns false when the player wasn't frozen
                 if (FakeDeathBan.frozen.remove(uuid)) {
-                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.success", target.name()));
+                    if(output){
+                        sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.unfreeze.success", target.name()));
+                    }
                 } else {
                     sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.unfreeze.not-frozen-error", target.name()));
                 }
@@ -50,7 +58,7 @@ public class UnfreezeBanned implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

@@ -18,7 +18,6 @@ And don't worry, players **cannot** move around freely when deathbanned without 
 
 ![Github](https://img.shields.io/badge/Github-FakeDeathBan-blue?logo=github&style=for-the-badge)
 ![GitHub Release](https://img.shields.io/github/v/release/sazenice/FakeDeathBan?logo=github&style=for-the-badge)
-![Discord](https://img.shields.io/discord/1523434697479159818?style=for-the-badge&link=https%3A%2F%2Fdiscord.gg%2F3vdnb32grP)
 
 
 ![Versions](https://img.shields.io/badge/Supports_versions-1.21.11,_26.x-green?style=for-the-badge)

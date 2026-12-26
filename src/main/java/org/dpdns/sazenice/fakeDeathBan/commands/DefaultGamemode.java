@@ -11,13 +11,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.Objects;
 
 public class DefaultGamemode implements CommandExecutor {
-    @Override
-    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
-        return true;
-    }
-
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender, String[] args, boolean output){
         // /fdb defaultgamemode <gamemode> - a gamemode argument is required
         if (args.length < 1){
             sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.default-gamemode.usage-error"));
@@ -30,10 +24,18 @@ public class DefaultGamemode implements CommandExecutor {
         }
 
         // Confirm the new value to the sender
-        sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-gamemode.set", args[0]));
+        if (output){
+            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-gamemode.set", args[0]));
+        }
 
         // Store it uppercase; Revive reads this value when respawning players
         Config.set("default-gamemode", args[0].toUpperCase());
         Config.save();
+    }
+
+    @Override
+    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
+        execute(sender, args, true);
+        return true;
     }
 }

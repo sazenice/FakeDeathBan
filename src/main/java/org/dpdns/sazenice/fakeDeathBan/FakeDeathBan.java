@@ -24,7 +24,7 @@ import org.dpdns.sazenice.fakeDeathBan.other.UpdateChecker;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class FakeDeathBan extends JavaPlugin implements Listener {
+public class FakeDeathBan extends JavaPlugin implements Listener {
 
     // Console instance
     private static final ConsoleCommandSender console = Bukkit.getConsoleSender();
@@ -36,8 +36,6 @@ public final class FakeDeathBan extends JavaPlugin implements Listener {
     public static void sendMessage(String message){sendMessage(Component.text(message));}
     // Debug enabled boolean and function to send debug messages
     private static boolean debugEnabled;
-
-    public static FakeDeathBan plugin;
 
     public static void sendDebug(Component message){
         if(debugEnabled){
@@ -125,7 +123,7 @@ public final class FakeDeathBan extends JavaPlugin implements Listener {
         registerEvent(new MoveListener(this));
         registerEvent(new JoinQuitListener(this));
         registerEvent(new DeathListener(this));
-        registerEvent(new InventoryListener());
+        registerEvent(new InventoryListener(this));
         registerEvent(new DamageListener());
 
         sendDebug("Event listeners registered");

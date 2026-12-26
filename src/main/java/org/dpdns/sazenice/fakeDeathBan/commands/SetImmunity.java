@@ -12,9 +12,13 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class SetImmunity implements CommandExecutor {
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
+    private final FakeDeathBan plugin;
 
-    public static void execute(CommandSender sender, String[] args){
+    public SetImmunity(FakeDeathBan plugin) {
+        this.plugin = plugin;
+    }
+
+    public void execute(CommandSender sender, String[] args, boolean output){
         // /fdb setimmunity <player> <immunity> - both arguments are required
         if (args.length < 2) {
             sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.set-immunity.usage-error"));
@@ -50,7 +54,9 @@ public class SetImmunity implements CommandExecutor {
         if (plugin.immunityManager.hasImmunity(player, nodePart)) {
             plugin.immunityManager.setImmunity(player, nodePart, false);
             plugin.immunityManager.applyImmunities(player);
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-immunity.removed", player.name(), node));
+            if(output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-immunity.removed", player.name(), node));
+            }
             // Players without immortality immunity also lose the boss bar
             if (nodePart.equals("immortality")){
                 player.hideBossBar(FakeDeathBan.immortalityBar);
@@ -58,7 +64,9 @@ public class SetImmunity implements CommandExecutor {
         } else {
             plugin.immunityManager.setImmunity(player, nodePart, true);
             plugin.immunityManager.applyImmunities(player);
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-immunity.granted", player.name(), node));
+            if(output){
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-immunity.granted", player.name(), node));
+            }
             // Immortality immunity adds the player to the boss bar
             if (nodePart.equals("immortality") && FakeDeathBan.isImmortality){
                 player.showBossBar(FakeDeathBan.immortalityBar);
@@ -68,7 +76,7 @@ public class SetImmunity implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

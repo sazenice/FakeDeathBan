@@ -34,7 +34,7 @@ public class FDBCommand implements CommandExecutor {
             case "revive", "res", "rev" -> {
                 String[] newArgs = new String[args.length - 1];
                 System.arraycopy(args, 1, newArgs, 0, args.length - 1);
-                return new Revive().onCommand(sender, command, "revive", newArgs);
+                return new Revive(this.plugin).onCommand(sender, command, "revive", newArgs);
             }
             // /fdb defaultspectate <player> - set the player spectated by default after death
             case "defaultspectate", "defspectate", "defspec", "defs" -> {
@@ -52,13 +52,13 @@ public class FDBCommand implements CommandExecutor {
             case "freezebanned", "freezeb", "fbanned", "fr", "fb", "freeze" -> {
                 String[] newArgs = new String[args.length - 1];
                 System.arraycopy(args, 1, newArgs, 0, args.length - 1);
-                return new FreezeBanned().onCommand(sender, command, "freezebanned", newArgs);
+                return new FreezeBanned(this.plugin).onCommand(sender, command, "freezebanned", newArgs);
             }
             // /fdb unfreezebanned [player...] - release frozen players
             case "unfreezebanned", "unfreezeb", "unfbanned", "ufb", "unfrb", "unfreeze" -> {
                 String[] newArgs = new String[args.length - 1];
                 System.arraycopy(args, 1, newArgs, 0, args.length - 1);
-                return new UnfreezeBanned().onCommand(sender, command, "unfreezebanned", newArgs);
+                return new UnfreezeBanned(this.plugin).onCommand(sender, command, "unfreezebanned", newArgs);
             }
             // /fdb defaultgamemode <gamemode> - set the gamemode used after a revive
             case "defaultgamemode", "defg", "dgamemode", "defaultg", "dg" -> {
@@ -82,7 +82,7 @@ public class FDBCommand implements CommandExecutor {
             case "setimmunity", "setimmune", "setim", "simmune", "sim" -> {
                 String[] newArgs = new String[args.length - 1];
                 System.arraycopy(args, 1, newArgs, 0, args.length - 1);
-                return new SetImmunity().onCommand(sender, command, "setimmunity", newArgs);
+                return new SetImmunity(this.plugin).onCommand(sender, command, "setimmunity", newArgs);
             }
             // /fdb togglefdb - turn all event listeners on or off
             case "togglefdb", "toggle" -> {

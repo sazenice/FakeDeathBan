@@ -12,9 +12,13 @@ import org.jspecify.annotations.NonNull;
 
 public class FreezeBanned implements CommandExecutor {
 
-    private static final FakeDeathBan plugin = FakeDeathBan.plugin;
+    private final FakeDeathBan plugin;
 
-    public static void execute(CommandSender sender, String[] args){
+    public FreezeBanned(FakeDeathBan plugin) {
+        this.plugin = plugin;
+    }
+
+    public void execute(CommandSender sender, String[] args, boolean output){
         // /fdb freezebanned [player...] - with no arguments, freeze every eligible online player
         if (args.length == 0) {
 
@@ -29,7 +33,9 @@ public class FreezeBanned implements CommandExecutor {
 
             plugin.saveFrozen();
 
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.all-success"));
+            if(output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.all-success"));
+            }
             return;
         }
 
@@ -59,7 +65,9 @@ public class FreezeBanned implements CommandExecutor {
             // Report whether the player was newly frozen or already frozen
             if (!FakeDeathBan.frozen.contains(uuid)) {
                 FakeDeathBan.frozen.add(uuid);
-                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.success", target.name()));
+                if(output) {
+                    sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.freeze.success", target.name()));
+                }
             } else {
                 sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.freeze.already-frozen-error", target.name()));
             }
@@ -71,7 +79,7 @@ public class FreezeBanned implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

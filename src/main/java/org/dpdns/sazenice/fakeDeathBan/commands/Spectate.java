@@ -12,7 +12,7 @@ import org.jspecify.annotations.NonNull;
 
 public class Spectate implements CommandExecutor {
 
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender, String[] args, boolean output){
         // Only players have a spectator target; the console cannot spectate
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "common.console-only-error"));
@@ -35,7 +35,9 @@ public class Spectate implements CommandExecutor {
         // Only players already in spectator mode can change targets
         if (player.getGameMode() == GameMode.SPECTATOR){
             player.setSpectatorTarget(target);
-            player.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.spectate.success", target.name()));
+            if(output){
+                player.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.spectate.success", target.name()));
+            }
         }else{
             player.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.spectate.not-spectator-error"));
         }
@@ -44,7 +46,7 @@ public class Spectate implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

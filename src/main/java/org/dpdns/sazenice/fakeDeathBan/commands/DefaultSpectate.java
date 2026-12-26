@@ -11,8 +11,7 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class DefaultSpectate implements CommandExecutor {
-
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender, String[] args, boolean output){
         // /fdb defaultspectate <player> - a target name is required
         if (args.length < 1) {
             sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.default-spectate.usage-error"));
@@ -27,18 +26,18 @@ public class DefaultSpectate implements CommandExecutor {
             return;
         }
 
+        // Confirm the new default spectator
+        if(output) {
+            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-spectate.set", target.name()));
+        }
         // DeathListener reads this name when a player dies
         Config.set("default-spectator", target.getName());
         Config.save();
-
-        // Confirm the new default spectator
-        sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.default-spectate.set", target.name()));
-
     }
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

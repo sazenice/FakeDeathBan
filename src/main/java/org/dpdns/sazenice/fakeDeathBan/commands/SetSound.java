@@ -11,7 +11,7 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class SetSound implements CommandExecutor {
-    public static void execute(CommandSender sender, String[] args){
+    public static void execute(CommandSender sender, String[] args, boolean output){
         // /fdb setsound <death|revive> [sound] - at least the sound type is required
         if (args.length < 1) {
             sender.sendMessage(Messages.prefixed(NamedTextColor.RED, "commands.set-sound.usage-error"));
@@ -26,7 +26,9 @@ public class SetSound implements CommandExecutor {
         // No sound argument -> remove the key, leaving the plugin silent for that event
         if (args.length == 1) {
             Config.set(type + "-sound", null);
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.removed", type));
+            if(output){
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.removed", type));
+            }
             Config.save();
             return;
         }
@@ -42,19 +44,20 @@ public class SetSound implements CommandExecutor {
         // Store the sound under <type>-sound for the listeners to play
         Config.set(type + "-sound", soundName);
 
-        // Confirm which of the two sounds was changed
-        if (type.equals("death")) {
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.death-set", soundName));
-        } else {
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.revive-set", soundName));
+        if(output) {
+            // Confirm which of the two sounds was changed
+            if (type.equals("death")) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.death-set", soundName));
+            } else {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.set-sound.revive-set", soundName));
+            }
         }
-
         Config.save();
     }
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender, args);
+        execute(sender, args, true);
         return true;
     }
 }

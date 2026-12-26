@@ -17,7 +17,7 @@ import org.dpdns.sazenice.fakeDeathBan.other.Messages;
 import org.jspecify.annotations.NonNull;
 
 public class Immortality implements CommandExecutor {
-    public static void execute(CommandSender sender){
+    public static void execute(CommandSender sender, boolean output){
         // Turning immortality on: release deathbans first, then give everyone the effects
         if (!FakeDeathBan.isImmortality){
             Bukkit.dispatchCommand(sender, "revive");
@@ -36,7 +36,9 @@ public class Immortality implements CommandExecutor {
                 player.sendActionBar(Messages.colored(NamedTextColor.GREEN, "commands.immortality.enabled-action-bar"));
                 player.showBossBar(FakeDeathBan.immortalityBar);
             }
-            sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.immortality.enabled"));
+            if(output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.GREEN, "commands.immortality.enabled"));
+            }
             // Turning immortality off: remove effects and notifications
         }else{
             for (Player player : Bukkit.getOnlinePlayers()) {
@@ -53,7 +55,9 @@ public class Immortality implements CommandExecutor {
                 player.sendActionBar(Messages.colored(NamedTextColor.RED, "commands.immortality.disabled-action-bar"));
                 player.hideBossBar(FakeDeathBan.immortalityBar);
             }
-            sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.immortality.disabled"));
+            if (output) {
+                sender.sendMessage(Messages.prefixed(NamedTextColor.YELLOW, "commands.immortality.disabled"));
+            }
         }
 
         // Remember the new state for the next run and for the join listener
@@ -62,7 +66,7 @@ public class Immortality implements CommandExecutor {
 
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, String @NonNull [] args) {
-        execute(sender);
+        execute(sender, true);
         return true;
     }
 }

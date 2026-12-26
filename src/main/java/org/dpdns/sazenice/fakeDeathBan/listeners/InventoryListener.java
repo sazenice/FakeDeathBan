@@ -29,6 +29,12 @@ import java.util.List;
 import java.util.Objects;
 
 public class InventoryListener implements Listener {
+    private final FakeDeathBan plugin;
+
+    public InventoryListener(FakeDeathBan plugin) {
+        this.plugin = plugin;
+    }
+
     // Inventory click handler
     @EventHandler
     public void onClick(InventoryClickEvent event) {
@@ -158,7 +164,7 @@ public class InventoryListener implements Listener {
                     switch (clicked){
                         // Beacon -> revive player
                         case BEACON:
-                            Revive.execute(player, new String[]{managedPlayerName});
+                            new Revive(plugin).execute(player, new String[]{managedPlayerName}, false);
                             break;
                         // Diamond sword -> kill the player
                         case DIAMOND_SWORD:
@@ -166,39 +172,39 @@ public class InventoryListener implements Listener {
                             break;
                         // Ender eye -> set the player as default spectator
                         case ENDER_EYE:
-                            DefaultSpectate.execute(player, new String[]{managedPlayerName});
+                            DefaultSpectate.execute(player, new String[]{managedPlayerName}, false);
                             break;
                         // Snowball -> freeze the player
                         case SNOWBALL:
-                            FreezeBanned.execute(player, new String[]{managedPlayerName});
+                            new FreezeBanned(plugin).execute(player, new String[]{managedPlayerName}, false);
                             break;
 
                         // Immunities
 
                         // Totem -> deathban
                         case TOTEM_OF_UNDYING:
-                            SetImmunity.execute(player, new String[]{managedPlayerName, "deathban"});
+                            new SetImmunity(plugin).execute(player, new String[]{managedPlayerName, "deathban"}, false);
                             break;
                         // Hay -> immortality
                         case HAY_BLOCK:
-                            SetImmunity.execute(player, new String[]{managedPlayerName, "immortality"});
+                            new SetImmunity(plugin).execute(player, new String[]{managedPlayerName, "immortality"}, false);
                             break;
                         // Piston -> movement
                         case PISTON:
-                            SetImmunity.execute(player, new String[]{managedPlayerName, "move"});
+                            new SetImmunity(plugin).execute(player, new String[]{managedPlayerName, "move"}, false);
                             break;
                         // Snow -> freeze
                         case SNOW_BLOCK:
-                            SetImmunity.execute(player, new String[]{managedPlayerName, "freeze"});
+                            new SetImmunity(plugin).execute(player, new String[]{managedPlayerName, "freeze"}, false);
                             break;
                         // Door -> join & leave messages
                         case OAK_DOOR:
-                            SetImmunity.execute(player, new String[]{managedPlayerName, "joinquit"});
+                            new SetImmunity(plugin).execute(player, new String[]{managedPlayerName, "joinquit"}, false);
                             break;
                     }
                     // If clicked item is not an empty slot, play click sound
                     if (clicked != Material.AIR){
-                        player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 0.4f, 1);
+                        player.playSound(player, Sound.UI_BUTTON_CLICK, 0.4f, 1);
                     }
                 }
             }
